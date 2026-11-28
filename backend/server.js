@@ -7,6 +7,7 @@ const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
 
+// CORS CONFIGURATION
 app.use(cors({
     origin: [
         "http://127.0.0.1:5500",
@@ -17,24 +18,37 @@ app.use(cors({
 
 app.use(express.json());
 
-// Supabase client
+// CHECK SUPABASE ENVIRONMENT VARIABLES
 function getSupabase(token) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+        throw new Error(
+            "Missing SUPABASE_URL or SUPABASE_ANON_KEY"
+        );
+    }
+
     return createClient(
-        process.env.SUPABASE_URL,
-        process.env.SUPABASE_ANON_KEY,
+        supabaseUrl,
+        supabaseKey,
         {
             auth: {
                 persistSession: false,
                 autoRefreshToken: false
             },
             global: token
-                ? { headers: { Authorization: `Bearer ${token}` } }
+                ? {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
                 : {}
         }
     );
 }
 
-// Welcome route
+// WELCOME ROUTE
 app.get("/", (req, res) => {
     res.send("Welcome to MediSense AI Backend!");
 });
@@ -62,12 +76,16 @@ app.post("/api/auth/signup", async (req, res) => {
             email,
             password,
             options: {
-                data: { full_name: fullName }
+                data: {
+                    full_name: fullName
+                }
             }
         });
 
         if (error) {
-            return res.status(400).json({ message: error.message });
+            return res.status(400).json({
+                message: error.message
+            });
         }
 
         res.status(201).json({
@@ -79,7 +97,11 @@ app.post("/api/auth/signup", async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: "Signup failed." });
+        console.error("Signup error:", error.message);
+
+        res.status(500).json({
+            message: error.message
+        });
     }
 });
 
@@ -115,7 +137,11 @@ app.post("/api/auth/login", async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: "Login failed." });
+        console.error("Login error:", error.message);
+
+        res.status(500).json({
+            message: error.message
+        });
     }
 });
 
@@ -131,6 +157,7 @@ async function verifyUser(req, res, next) {
         }
 
         const token = header.split(" ")[1];
+
         const supabase = getSupabase();
 
         const { data, error } =
@@ -148,19 +175,22 @@ async function verifyUser(req, res, next) {
         next();
 
     } catch (error) {
+        console.error("Authentication error:", error.message);
+
         res.status(401).json({
-            message: "Authentication failed."
+            message: error.message
         });
     }
 }
 
-// PROTECTED USER PROFILE
+// USER PROFILE
 app.get("/api/auth/me", verifyUser, (req, res) => {
     res.json({
         message: "User authenticated successfully!",
         user: req.user
     });
 });
+
 // GET HEALTH RECORDS
 app.get("/api/records", verifyUser, async (req, res) => {
     try {
@@ -175,15 +205,18 @@ app.get("/api/records", verifyUser, async (req, res) => {
             });
         }
 
-        res.json({ records: data });
+        res.json({
+            records: data
+        });
 
     } catch (error) {
+        console.error("Get records error:", error.message);
+
         res.status(500).json({
-            message: "Unable to load health records."
+            message: error.message
         });
     }
 });
-
 
 // SAVE HEALTH RECORD
 app.post("/api/records", verifyUser, async (req, res) => {
@@ -218,23 +251,40 @@ app.post("/api/records", verifyUser, async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Save record error:", error.message);
+
         res.status(500).json({
-            message: "Unable to save health record."
+            message: error.message
         });
     }
 });
+
+// TEST SUPABASE DATABASE
 app.get("/api/test-db", async (req, res) => {
     try {
-        const { error } = await getSupabase()
+        const supabase = getSupabase();
+
+        const { error } = await supabase
             .from("health_records")
             .select("id")
             .limit(1);
 
-        if (error) throw error;
+        if (error) {
+            throw error;
+        }
 
-        res.json({ message: "Supabase connection successful!" });
+        res.json({
+            success: true,
+            message: "Supabase connection successful!"
+        });
+
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("Database test error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
 });
 
@@ -252,15 +302,18 @@ app.get("/api/appointments", verifyUser, async (req, res) => {
             });
         }
 
-        res.json({ appointments: data });
+        res.json({
+            appointments: data
+        });
 
     } catch (error) {
+        console.error("Get appointments error:", error.message);
+
         res.status(500).json({
-            message: "Unable to load appointments."
+            message: error.message
         });
     }
 });
-
 
 // BOOK APPOINTMENT
 app.post("/api/appointments", verifyUser, async (req, res) => {
@@ -279,8 +332,10 @@ app.post("/api/appointments", verifyUser, async (req, res) => {
 
         const parsedDate = new Date(appointment_date);
 
-        if (Number.isNaN(parsedDate.getTime()) ||
-            parsedDate <= new Date()) {
+        if (
+            Number.isNaN(parsedDate.getTime()) ||
+            parsedDate <= new Date()
+        ) {
             return res.status(400).json({
                 message: "Please select a valid future date and time."
             });
@@ -310,18 +365,27 @@ app.post("/api/appointments", verifyUser, async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Appointment error:", error.message);
+
         res.status(500).json({
-            message: "Unable to book appointment."
+            message: error.message
         });
     }
 });
 
-
 // START SERVER
 const PORT = process.env.PORT || 5000;
+
+console.log(
+    "Supabase URL loaded:",
+    Boolean(process.env.SUPABASE_URL)
+);
+
+console.log(
+    "Supabase key loaded:",
+    Boolean(process.env.SUPABASE_ANON_KEY)
+);
 
 app.listen(PORT, () => {
     console.log(`MediSense AI server running on port ${PORT}`);
 });
-
-
