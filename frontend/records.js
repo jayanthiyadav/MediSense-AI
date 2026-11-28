@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://medisense-ai-backend-mbs9.onrender.com/api";
 
 const recordForm = document.getElementById("recordForm");
 const recordsList = document.getElementById("recordsList");
