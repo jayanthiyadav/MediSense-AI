@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSense AI - Health Records</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="records-container">
+        <h1>Health Records</h1>
+        <p>Manage your health information securely.</p>
+
+        <form id="recordForm">
+            <label>Record Type</label>
+            <select id="recordType" required>
+                <option value="">Select record type</option>
+                <option value="General Checkup">General Checkup</option>
+                <option value="Blood Test">Blood Test</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="description"
+                placeholder="Enter fictional test record details"
+                required></textarea>
+
+            <button type="submit">Save Record</button>
+        </form>
+
+        <h2>My Records</h2>
+        <div id="recordsList">Loading records...</div>
+
+        <button id="backBtn" type="button">Back to Dashboard</button>
+    </div>
+
+    <script src="records.js"></script>
+</body>
+</html>

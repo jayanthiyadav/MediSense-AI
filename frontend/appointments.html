@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSense AI - Appointments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="records-container">
+        <h1>Appointments</h1>
+        <p>Manage your appointment bookings.</p>
+
+        <form id="appointmentForm">
+
+            <label>Doctor Name</label>
+            <input
+                type="text"
+                id="doctorName"
+                placeholder="Enter doctor name"
+                required
+            >
+
+            <label>Appointment Date and Time</label>
+            <input
+                type="datetime-local"
+                id="appointmentDate"
+                required
+            >
+
+            <label>Reason</label>
+            <textarea
+                id="appointmentReason"
+                placeholder="Enter appointment reason"
+                required
+            ></textarea>
+
+            <button type="submit">Book Appointment</button>
+        </form>
+
+        <h2>My Appointments</h2>
+        <div id="appointmentsList">Loading appointments...</div>
+
+        <button id="backBtn" type="button">
+            Back to Dashboard
+        </button>
+    </div>
+
+    <script src="appointments.js"></script>
+</body>
+</html>
